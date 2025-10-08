@@ -18,8 +18,8 @@ export interface HistogramMetric {
 }
 
 export class MetricsService {
-  private counters: Map<string, CounterMetric> = new Map();
-  private histograms: Map<string, HistogramMetric[]> = new Map();
+  private readonly counters: Map<string, CounterMetric> = new Map();
+  private readonly histograms: Map<string, HistogramMetric[]> = new Map();
 
   constructor(private readonly serviceName: string = 'bizzy-assistant-service') {}
 
@@ -124,10 +124,10 @@ export const metrics = new MetricsService();
 
 // Decorator for automatic metrics collection
 export function withMetrics(metricName: string, labels: MetricLabels = {}) {
-  return function (target: any, propertyName: string, descriptor: PropertyDescriptor) {
+  return function (target: unknown, propertyName: string, descriptor: PropertyDescriptor) {
     const method = descriptor.value;
 
-    descriptor.value = async function (...args: any[]) {
+    descriptor.value = async function (...args: unknown[]) {
       const startTime = Date.now();
       let success = true;
       

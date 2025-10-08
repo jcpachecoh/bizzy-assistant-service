@@ -9,11 +9,12 @@ const generateUuid = (): string => {
 
 export interface LogContext {
   requestId?: string;
+  operationId?: string;
   userId?: string;
-  operation?: string;
-  entityId?: string;
+  traceId?: string;
   spanId?: string;
-  [key: string]: any;
+  error?: Error;
+  [key: string]: string | number | boolean | Error | undefined;
 }
 
 export interface LogMessage {
@@ -101,9 +102,7 @@ export class Logger {
     };
 
     // Simple console logging - in production would use Pino
-    const emoji = this.getLevelEmoji(level);
-    const formattedContext = this.formatContext({ ...this.context, ...context });
-    console.log(`${emoji} [${level.toUpperCase()}] ${message} ${formattedContext}`);
+    console.log(JSON.stringify(logMessage));
   }
 
   private getLevelEmoji(level: LogMessage['level']): string {
@@ -121,24 +120,21 @@ export class Logger {
       return '';
     }
 
-    const filteredContext = Object.entries(context)
-      .filter(([, value]) => value !== undefined)
-      .reduce((acc, [key, value]) => {
+    // Simple serialization for logging
+    try {
+      return JSON.stringify(context, (key, value) => {
         if (value instanceof Error) {
-          acc[key] = {
+          return {
             name: value.name,
             message: value.message,
             stack: value.stack,
           };
-        } else {
-          acc[key] = value;
         }
-        return acc;
-      }, {} as Record<string, any>);
-
-    return Object.keys(filteredContext).length > 0 
-      ? JSON.stringify(filteredContext, null, 0)
-      : '';
+        return value;
+      }, 0);
+    } catch {
+      return '[Unable to serialize context]';
+    }
   }
 }
 

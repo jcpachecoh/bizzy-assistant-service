@@ -1,6 +1,6 @@
 // Simple telemetry service - would use OpenTelemetry in production
 export class TelemetryService {
-  private traces: Map<string, any> = new Map();
+  private readonly traces: Map<string, Record<string, unknown>> = new Map();
 
   constructor(
     private readonly serviceName: string = 'bizzy-assistant-service',
@@ -16,7 +16,7 @@ export class TelemetryService {
     console.log('📊 Telemetry shut down successfully');
   }
 
-  public startSpan(name: string, attributes?: Record<string, any>): string {
+  public startSpan(name: string, attributes?: Record<string, unknown>): string {
     const spanId = `${Date.now()}-${Math.random()}`;
     this.traces.set(spanId, {
       name,
@@ -26,15 +26,18 @@ export class TelemetryService {
     return spanId;
   }
 
-  public endSpan(spanId: string, attributes?: Record<string, any>): void {
+  public endSpan(spanId: string, attributes?: Record<string, unknown>): void {
     const span = this.traces.get(spanId);
     if (span) {
-      span.endTime = Date.now();
-      span.duration = span.endTime - span.startTime;
+      const endTime = Date.now();
+      const duration = endTime - (span.startTime as number);
+      
       if (attributes) {
-        span.attributes = { ...span.attributes, ...attributes };
+        const existingAttributes = (span.attributes as Record<string, unknown>) || {};
+        span.attributes = { ...existingAttributes, ...attributes };
       }
-      console.log(`🔍 Trace: ${span.name} (${span.duration}ms)`, span.attributes);
+      
+      console.log(`🔍 Trace: ${span.name} (${duration}ms)`, span.attributes);
       this.traces.delete(spanId);
     }
   }

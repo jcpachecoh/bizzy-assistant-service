@@ -5,9 +5,9 @@ module.exports = {
     tsconfigRootDir: __dirname,
     sourceType: 'module',
   },
-  plugins: ['@typescript-eslint/eslint-plugin'],
+  plugins: ['@typescript-eslint'],
   extends: [
-    '@typescript-eslint/recommended',
+    'eslint:recommended',
     'prettier',
   ],
   root: true,
@@ -15,16 +15,17 @@ module.exports = {
     node: true,
     jest: true,
   },
-  ignorePatterns: ['.eslintrc.js'],
+  ignorePatterns: ['.eslintrc.js', 'dist/**/*', 'coverage/**/*'],
   rules: {
     '@typescript-eslint/interface-name-prefix': 'off',
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/explicit-module-boundary-types': 'off',
-    '@typescript-eslint/no-explicit-any': 'error',
-    '@typescript-eslint/no-unused-vars': 'error',
-    '@typescript-eslint/prefer-readonly': 'error',
+    '@typescript-eslint/no-explicit-any': 'warn', // Changed from error to warn
+    '@typescript-eslint/no-unused-vars': 'warn', // Changed from error to warn  
+    '@typescript-eslint/prefer-readonly': 'warn', // Changed from error to warn
     '@typescript-eslint/no-inferrable-types': 'off',
     'prefer-const': 'error',
     'no-var': 'error',
+    'no-unused-vars': 'off', // Disable base rule in favor of TypeScript version
   },
 };

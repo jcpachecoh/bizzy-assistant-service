@@ -8,7 +8,7 @@ import { Result } from '../../../src/shared/kernel';
 
 // Mock repository implementation
 class MockContactRepository implements ContactRepository {
-  private contacts: Contact[] = [];
+  private readonly contacts: Contact[] = [];
 
   async save(contact: Contact): Promise<void> {
     this.contacts.push(contact);
