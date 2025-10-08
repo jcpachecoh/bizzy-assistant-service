@@ -6,7 +6,7 @@ import {
   CreateContactInputDto,
   UpdateContactInputDto,
   ListContactsInputDto,
-} from '@application/contacts';
+} from '../../../../application/contacts';
 
 export class ContactController {
   constructor(

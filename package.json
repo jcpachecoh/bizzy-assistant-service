@@ -4,8 +4,8 @@
   "description": "Bizzy Assistant Service - AI-powered business automation platform",
   "main": "dist/main.js",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/main.js",
+    "build": "tsc --project tsconfig.build.json",
+    "start": "node dist/src/main.js",
     "start:dev": "tsc --watch",
     "test": "jest",
     "test:watch": "jest --watch",

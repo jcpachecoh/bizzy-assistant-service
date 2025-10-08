@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "sourceMap": true,
+    "outDir": "./dist"
+  },
+  "include": ["src/demo.ts", "src/main.ts", "src/index.ts"],
+  "exclude": ["node_modules", "dist", "test", "src/application", "src/domain", "src/infrastructure", "src/shared"]
+}
