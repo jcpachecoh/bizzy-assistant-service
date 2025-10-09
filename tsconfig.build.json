@@ -5,6 +5,8 @@
     "sourceMap": true,
     "outDir": "./dist"
   },
-  "include": ["src/demo.ts", "src/main.ts"],
-  "exclude": ["node_modules", "dist", "test", "src/application", "src/domain", "src/infrastructure", "src/shared"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": ["node_modules", "dist", "test", "tests", "**/*.test.ts", "**/*.spec.ts"]
 }

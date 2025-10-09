@@ -7,15 +7,81 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Contact entity with full business features
 model Contact {
   id        String   @id @default(cuid())
   email     String   @unique
   firstName String
   lastName  String
   phone     String?
+  
+  // Metadata
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   version   Int      @default(1)
-
+  
+  // Business data
+  isActive  Boolean  @default(true)
+  
+  // Additional contact information
+  company      String?
+  jobTitle     String?
+  notes        String?
+  tags         ContactTag[]
+  interactions ContactInteraction[]
+  
   @@map("contacts")
+  @@index([email])
+  @@index([firstName, lastName])
+  @@index([createdAt])
+  @@index([isActive])
+}
+
+// Contact tags for categorization
+model ContactTag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String?  // Hex color for UI
+  
+  // Relationships
+  contacts  Contact[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("contact_tags")
+  @@index([name])
+}
+
+// Contact interactions/activities
+model ContactInteraction {
+  id          String            @id @default(cuid())
+  contactId   String
+  type        InteractionType
+  subject     String
+  description String?
+  
+  // Metadata
+  occurredAt  DateTime          @default(now())
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  
+  // Relationships
+  contact     Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  
+  @@map("contact_interactions")
+  @@index([contactId])
+  @@index([type])
+  @@index([occurredAt])
+}
+
+// Interaction types enum
+enum InteractionType {
+  EMAIL
+  PHONE_CALL
+  MEETING
+  NOTE
+  TASK
+  
+  @@map("interaction_type")
 }
