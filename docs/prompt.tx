@@ -1,0 +1,105 @@
+You are building a nestjs app that
+follows Hexagonal (Ports & Adapters) + DDD tactical patterns.
+
+## Goal
+Create a complete docs set that explains the architecture, coding standards, and operational playbook. Output well-structured Markdown files, concise and actionable, with diagrams and examples. Prefer brevity + clarity over theory.
+
+## Project Context
+Framework: NestJS (TypeScript)
+Style: Hexagonal Architecture (Domain, Application, Adapters/Infrastructure)
+Cross-cutting: Validation (class-validator), Config, Logging (pino), Error handling, Observability (OpenTelemetry), Caching (Redis), Queueing (BullMQ), DB (PostgreSQL via Prisma)
+Testing: Unit (Jest), Integration (Jest + Testcontainers)
+CI: GitHub Actions (lint, test, build)
+API: REST (OpenAPI/Swagger) and optional GraphQL
+Examples: A sample “Contact” aggregate with use cases (CreateContact, UpdateContact, ListContacts)
+
+## Deliverables (create these files):
+1) README.md — executive overview, quick start, project map, scripts.
+2) docs/architecture.md — hexagonal overview with a Mermaid diagram, folder-by-layer guide, dependency rules.
+3) docs/domain-model.md — aggregates, entities, value objects, domain events, invariants; include TypeScript sketches.
+4) docs/use-cases.md — application services (input/output ports), DTOs, transactional boundaries, idempotency.
+5) docs/ports-and-adapters.md — inbound (HTTP/GraphQL) and outbound (DB/Cache/Queue/3rd-party) ports; adapter templates.
+6) docs/error-handling-logging.md — error taxonomy, exceptions filter, logging conventions, correlation IDs.
+7) docs/testing.md — testing pyramid, how to unit/domain test, integration tests with Testcontainers, fixtures, fakes.
+8) docs/observability.md — metrics, traces, logs; minimal OpenTelemetry setup and useful spans.
+9) docs/security.md — config/secrets, input validation, authZ/authN hooks, request signing, rate limiting.
+10) docs/contributing.md — branching, commit style (Conventional Commits), code review checklist, ADRs.
+11) docs/adr/0001-architecture-decision-hexagonal.md — short ADR for choosing Hexagonal in NestJS.
+
+## File/folder structure to document (do not create code, only show examples):
+
+src/
+domain/
+contacts/
+entities/
+value-objects/
+events/
+services/
+repositories/
+application/
+contacts/
+use-cases/
+ports/
+dtos/
+infrastructure/
+persistence/
+prisma/
+messaging/
+cache/
+http/
+adapters/
+in/
+http/    # controllers -> application ports
+graphql/ # resolvers -> application ports (optional)
+out/
+db/      # implements domain/application repository ports
+cache/   # implements cache ports
+queue/   # implements queue ports
+shared/
+config/
+utils/
+kernel/   # base Result/Either, base UseCase, event bus abstraction
+
+## Mandatory content & examples
+Mermaid overview (architecture.md):
+Show User → Inbound Adapters → Application (Use Cases) → Domain → Outbound Ports → Adapters.
+Dependency rules (clear, bullet-pointed):
+Domain depends on nothing.
+Application depends only on Domain and Application ports.
+Adapters depend on Application/Domain ports; Infrastructure depends on Adapters (or vice-versa if you separate them—explain chosen variant).
+No inward dependency from Domain on NestJS decorators.
+Short TS snippets:
+Domain Entity (immutable props, invariants).
+ValueObject pattern.
+UseCase interface (input/output DTOs) and concrete use case calling a Repository port.
+Port interface + Adapter implementation outline.
+Error policy:
+Use domain errors vs infrastructure errors; map to HTTP in controller layer.
+Global exception filter; structured logs with requestId.
+Config:
+.env.example vars; typed config service; safe defaults.
+Testing:
+Unit test of a ValueObject and a UseCase (with in-memory fake port).
+Integration test using Testcontainers for Postgres and Redis.
+Observability:
+Minimal OTel setup example; name service/resources; add spans around use cases and adapters.
+ADR:
+Context, Decision, Consequences (pros/cons), Alternatives considered (layered architecture, clean architecture).
+
+## Tone & formatting
+Use concise headings, checklists, and tables.
+Keep each file < ~250 lines.
+Include quick “How to extend” sections (adding a new use case or adapter).
+Add a tiny glossary for “port”, “adapter”, “aggregate”, “use case”.
+
+## Diagrams (use Mermaid)
+Provide at least these snippets (in the right docs files):
+
+### System overview
+```mermaid
+flowchart LR
+  U[User/Client] -->|HTTP/GraphQL| A[Inbound Adapter]
+  A -->|Calls Input Port| APP[Application Layer (Use Cases)]
+  APP -->|Operates on| D[Domain Model]
+  APP -->|Calls Output Ports| P[Outbound Ports]
+  P -->|DB/Cache/Queue/3P| X[Outbound Adapters]
